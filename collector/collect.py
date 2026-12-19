@@ -419,30 +419,42 @@ def main():
     conn.commit()
 
     skip_osm = os.environ.get("SKIP_OSM") == "1"
+    osm_delay = float(os.environ.get("OSM_DELAY", "6"))
     for area in AREAS:
         if skip_osm:
             note_parts.append("osm skipped")
             break
         area_id, name_ar, _en, _city, lat, lon, radius = area
+        counts = None
         try:
             counts = osm_counts(lat, lon, radius)
-            cur.execute("""
-                update public.areas set
-                  schools = %s, universities = %s, hospitals = %s, pharmacies = %s,
-                  restaurants = %s, cafes = %s, banks = %s, supermarkets = %s,
-                  parks = %s, metro_stations = %s, osm_updated_at = now()
-                where id = %s
-            """, (counts["schools"], counts["universities"], counts["hospitals"],
-                  counts["pharmacies"], counts["restaurants"], counts["cafes"],
-                  counts["banks"], counts["supermarkets"], counts["parks"],
-                  counts["metro_stations"], area_id))
-            areas_updated += 1
-            log("osm", area_id, counts)
-        except Exception as exc:  # noqa: BLE001
-            status = "partial"
-            note_parts.append(f"osm {area_id}: {repr(exc)[:80]}")
+        except Exception:
+            # Overpass rate-limits bursts; one patient retry per district
+            time.sleep(25)
+            try:
+                counts = osm_counts(lat, lon, radius)
+            except Exception as exc:  # noqa: BLE001
+                status = "partial"
+                note_parts.append(f"osm {area_id}: {repr(exc)[:60]}")
+        if counts is not None:
+            try:
+                cur.execute("""
+                    update public.areas set
+                      schools = %s, universities = %s, hospitals = %s, pharmacies = %s,
+                      restaurants = %s, cafes = %s, banks = %s, supermarkets = %s,
+                      parks = %s, metro_stations = %s, osm_updated_at = now()
+                    where id = %s
+                """, (counts["schools"], counts["universities"], counts["hospitals"],
+                      counts["pharmacies"], counts["restaurants"], counts["cafes"],
+                      counts["banks"], counts["supermarkets"], counts["parks"],
+                      counts["metro_stations"], area_id))
+                areas_updated += 1
+                log("osm", area_id, counts)
+            except Exception as exc:  # noqa: BLE001
+                status = "partial"
+                note_parts.append(f"osm db {area_id}: {repr(exc)[:80]}")
         conn.commit()
-        time.sleep(1.2)  # be polite to the Overpass API
+        time.sleep(osm_delay)  # be polite to the Overpass API
 
     # -- market indicators ---------------------------------------------------
     rows = world_bank_rows()
