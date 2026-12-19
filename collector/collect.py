@@ -206,11 +206,15 @@ def world_bank_rows():
     rows = []
     for code, name_ar, name_en, unit in INDICATORS:
         try:
-            try:
-                payload = http_get(WORLD_BANK.format(code=code))
-            except Exception:
-                time.sleep(2)
-                payload = http_get(WORLD_BANK.format(code=code))
+            payload = None
+            for attempt in range(4):
+                try:
+                    payload = http_get(WORLD_BANK.format(code=code))
+                    break
+                except Exception:
+                    time.sleep(4 + attempt * 3)   # the World Bank API 502s in bursts
+            if payload is None:
+                raise RuntimeError("world bank unavailable")
             series = payload[1] if isinstance(payload, list) and len(payload) > 1 else []
             latest = next((p for p in series if p.get("value") is not None), None)
             if not latest:

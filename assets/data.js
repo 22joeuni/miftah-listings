@@ -13,10 +13,22 @@
     M.renderHeader("شفافية البيانات");
     M.paintAuth();
 
-    const [{ data: stats }, { data: runs }] = await Promise.all([
+    const [{ data: stats }, { data: runs }, { data: inds }] = await Promise.all([
       client.from("public_stats").select("*").single(),
-      client.from("collector_runs").select("*").order("started_at", { ascending: false }).limit(8)
+      client.from("collector_runs").select("*").order("started_at", { ascending: false }).limit(8),
+      client.from("market_indicators").select("*").order("indicator")
     ]);
+
+    const box = document.getElementById("indicatorStrip");
+    if (box) {
+      box.innerHTML = (inds || []).length
+        ? (inds || []).map((i) => {
+            const v = Number(i.value);
+            const shown = i.unit === "US$" ? "$" + M.num(v) : (v > 1000 ? M.num(v) : v.toFixed(1));
+            return `<div class="cell"><b>${shown}</b><span>${i.name_ar} · ${i.year}${i.unit && i.unit !== "US$" ? " · " + i.unit : ""}</span></div>`;
+          }).join("")
+        : `<div class="cell" style="grid-column:1/-1"><b>—</b><span>مؤشرات البنك الدولي هتظهر بعد أول تشغيل ناجح</span></div>`;
+    }
 
     if (stats) {
       $("#dataStats").innerHTML = `
