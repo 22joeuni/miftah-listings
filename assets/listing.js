@@ -82,7 +82,7 @@
             <div class="tiny muted">أرقام حقيقية من OpenStreetMap</div>
             <div class="amen" style="margin-top:12px">
               <span>🏫 ${area ? area.schools : "—"} مدارس</span>
-              <span>🏥 ${area ? area.hospitals : "—"} مستشفيات</span>
+              <span>🏥 ${area ? area.hospitals : "—"} عيادات ومستشفيات</span>
               <span>💊 ${area ? area.pharmacies : "—"} صيدليات</span>
               <span>🚇 ${area ? area.metro_stations : "—"} محطات مترو</span>
               <span>🛒 ${area ? area.supermarkets : "—"} سوبرماركت</span>
