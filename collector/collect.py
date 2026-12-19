@@ -55,7 +55,7 @@ OVERPASS_ENDPOINTS = [
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
-WORLD_BANK = "https://api.worldbank.org/v2/country/EGY/indicator/{code}?format=json&per_page=12"
+WORLD_BANK = "https://api.worldbank.org/v2/country/EGY/indicator/{code}?format=json&per_page=5"
 
 # --------------------------------------------------------------------------- #
 # Districts. Coordinates are district centroids; the collector counts OSM
