@@ -9,6 +9,12 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
+  // A magic link lands on the site root with the session in the hash; hand it
+  // to the dashboard, keeping the hash so supabase-js can read it there.
+  if (location.hash.indexOf("access_token=") !== -1 && !/dashboard\.html$/.test(location.pathname)) {
+    location.replace("dashboard.html" + location.hash);
+  }
+
   // ---------------------------------------------------------------- format --
   const nf = new Intl.NumberFormat("en-US");
   function num(n) { return nf.format(Math.round(Number(n) || 0)); }
@@ -235,7 +241,7 @@
       const note = m.querySelector("#authNote");
       btn.disabled = true;
       btn.textContent = "بنجهز الرابط…";
-      const redirect = cfg.siteUrl + "dashboard.html";
+      const redirect = cfg.siteUrl;
       const { error } = await client.auth.signInWithOtp({
         email,
         options: { emailRedirectTo: redirect, shouldCreateUser: true }
