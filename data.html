@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شفافية البيانات — مفتاح</title>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5c451'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%231b1204'%3E%D9%85%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+</head>
+<body>
+<div data-header></div>
+
+<main class="container">
+  <section class="hero" style="padding-bottom:0">
+    <div style="max-width:720px">
+      <span class="eyebrow"><span class="live-dot"></span> صفحة الصدق</span>
+      <h1 style="margin-top:18px">إيه اللي <span class="grad-text">حقيقي</span> وإيه اللي <span class="grad-text">تجريبي</span></h1>
+      <p class="lede">
+        أي منصة عقارات بتحترم نفسها لازم تقولك مصدر كل رقم. مفتاح بيشتغل على قاعدة بيانات حقيقية،
+        بس الوحدات نفسها مش إعلانات حقيقية — ودي التفاصيل بالكامل.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:36px">
+    <div class="honest">
+      <div class="col">
+        <h3><span class="badge-real">✓</span> حقيقي وشغال</h3>
+        <ul>
+          <li>قاعدة بيانات Supabase حقيقية: <code>listings</code>، <code>areas</code>، <code>saved_searches</code>، <code>alerts</code>، <code>subscribers</code>.</li>
+          <li>الموقع بيقرأ من قاعدة البيانات بالـ publishable key تحت سياسات RLS — مفيش JSON ثابت في الريبو.</li>
+          <li>تسجيل الدخول بـ Supabase Auth (magic link)، والبحث المحفوظ بيتخزن مربوط بحسابك.</li>
+          <li>المُجمِّع بيشتغل على GitHub Actions كل ٦ ساعات وبيعمل سجل تشغيل حقيقي في <code>collector_runs</code>.</li>
+          <li>بيانات المناطق: عدد المدارس والمستشفيات والصيدليات والمحطات من OpenStreetMap (ODbL) حول مركز كل منطقة.</li>
+          <li>مؤشرات السوق: عدد السكان، نسبة الحضر، التضخم، ونصيب الفرد من البنك الدولي.</li>
+          <li>التنبيهات: المُجمِّع بيطابق الوحدات الجديدة مع بحوثك ويكتب التنبيه في قاعدة البيانات.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3><span class="badge-mock">⚠</span> تجريبي ومعلَّم</h3>
+        <ul>
+          <li>الوحدات المعروضة (السعر، المساحة، الوصف، الصور) بيانات مولّدة ومعلَّمة <code>is_demo = true</code> وشارة «تجريبي» على كل كارت.</li>
+          <li>مفيش صور فوتوغرافية: كل كارت عليه رسم معماري مولّد من كود، بدل ما نستخدم صور مش من حقنا.</li>
+          <li>الاشتراك بيتسجل بحالة <code>demo</code>، ومفيش أي عملية دفع في المنصة.</li>
+          <li>سبب ده إن مواقع العقارات المصرية (أقارماب، أوليكس، بروبرتي فايندر) شروطها بتمنع السحب الآلي، ومفتاح مش بيسحب من مواقع بتمنع ده.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="section-head">
+      <h2>خط الإنتاج (Pipeline)</h2>
+      <p>كل خطوة شغالة فعلًا، ومفيش خطوة «تمثيلية».</p>
+    </div>
+    <div class="pipeline">
+      <div class="pipe"><div class="step">1</div><div class="body"><h3>المُجمِّع (Python)</h3><p>بيقرأ OpenStreetMap والبنك الدولي، وبيولّد الوحدات التجريبية، وبيعمل التنبيهات.</p></div><div class="stack"><span>Python 3</span><span>psycopg2</span></div></div>
+      <div class="pipe"><div class="step">2</div><div class="body"><h3>الجدولة (GitHub Actions)</h3><p>cron كل ٦ ساعات + تشغيل يدوي. كل تشغيل بيسجل صف في <code>collector_runs</code>.</p></div><div class="stack"><span>Actions</span><span>cron</span></div></div>
+      <div class="pipe"><div class="step">3</div><div class="body"><h3>قاعدة البيانات (Supabase)</h3><p>Postgres مع RLS: قراءة عامة للكتالوج، وكتابة للـ service role والمستخدم صاحب الصف فقط.</p></div><div class="stack"><span>Postgres</span><span>RLS</span></div></div>
+      <div class="pipe"><div class="step">4</div><div class="body"><h3>الواجهة</h3><p>HTML/CSS/JS ثابت على GitHub Pages، بيقرأ من Supabase مباشرة بالـ publishable key.</p></div><div class="stack"><span>GitHub Pages</span><span>supabase-js</span></div></div>
+      <div class="pipe"><div class="step">5</div><div class="body"><h3>التنبيهات</h3><p>مطابقة كل وحدة جديدة مع <code>saved_searches</code> وكتابة صف في <code>alerts</code> يظهر في لوحة التحكم.</p></div><div class="stack"><span>SQL</span><span>alerts</span></div></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="section-head">
+      <h2>سجل التشغيل — من قاعدة البيانات</h2>
+      <p>آخر تشغيلات المُجمِّع كما هي مسجّلة في <code>collector_runs</code>.</p>
+    </div>
+    <div class="stat-strip" id="dataStats"></div>
+    <div class="dash-card" style="margin-top:18px;overflow-x:auto">
+      <table class="data-table" id="runsTable">
+        <thead><tr><th>البداية</th><th>الحالة</th><th>وحدات جديدة</th><th>تنبيهات</th><th>مناطق اتحدثت</th><th>مؤشرات</th><th>ملاحظات</th></tr></thead>
+        <tbody><tr><td colspan="7">بنحمّل…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="section-head"><h2>المصادر</h2></div>
+    <div class="feature-grid">
+      <div class="feature"><div class="ico">🗺️</div><h3>OpenStreetMap</h3><p>بيانات المرافق حول كل منطقة عبر Overpass API، بترخيص ODbL. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:#ffe1a0">حقوق البيانات</a></p></div>
+      <div class="feature"><div class="ico">🏦</div><h3>World Bank Open Data</h3><p>مؤشرات السكان والحضر والتضخم لمصر. <a href="https://data.worldbank.org/country/egypt-arab-republic" target="_blank" rel="noopener" style="color:#ffe1a0">المصدر</a></p></div>
+      <div class="feature"><div class="ico">🧪</div><h3>الوحدات التجريبية</h3><p>مولّدة بكود من توزيعات أسعار واقعية لكل منطقة، ومعلَّمة بوضوح. <a href="https://github.com/22joeuni/miftah-listings/blob/main/collector/collect.py" target="_blank" rel="noopener" style="color:#ffe1a0">الكود</a></p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="index.html"><span class="brand-mark"><span>م</span></span><span>مفتاح</span></a>
+      <p class="footer-note">مفتاح — مشروع بورتفوليو. البيانات التجريبية معلَّمة في كل مكان.</p>
+    </div>
+    <div class="footer-links">
+      <div><h4>المنصة</h4><a href="index.html#listings">الوحدات</a><a href="plans.html">الخطط</a></div>
+      <div><h4>الحساب</h4><a href="dashboard.html">لوحة التحكم</a><a href="https://github.com/22joeuni/miftah-listings" target="_blank" rel="noopener">GitHub</a></div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مفتاح — شقق للبيع والإيجار في مصر</title>
+<meta name="description" content="مفتاح: منصة عربية للبحث في شقق البيع والإيجار في مصر، بمقارنة سعر المتر لكل منطقة، بحث محفوظ، وتنبيه أول ما تنزل وحدة مطابقة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5c451'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%231b1204'%3E%D9%85%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+</head>
+<body>
+<div data-header></div>
+
+<main>
+  <!-- ============================== hero ============================== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow"><span class="live-dot"></span> البيانات متزامنة مع قاعدة البيانات دلوقتي</span>
+        <h1>اعرف <span class="grad-text">سعر المتر</span> في كل منطقة قبل ما تتعنى تشوف شقة</h1>
+        <p class="lede">
+          مفتاح بيجمع شقق البيع والإيجار في القاهرة والجيزة والإسكندرية والساحل، ويوريك سعر المتر الحقيقي لكل منطقة،
+          ويحفظ بحثك، ويبعتلك تنبيه أول ما تنزل وحدة مطابقة.
+        </p>
+
+        <div class="hero-search">
+          <div class="row">
+            <div class="segmented" id="heroPurpose">
+              <button data-purpose="" class="active">الكل</button>
+              <button data-purpose="sale">للبيع</button>
+              <button data-purpose="rent">للإيجار</button>
+            </div>
+            <select class="select grow" id="heroArea"><option value="">كل المناطق</option></select>
+            <a class="btn btn-primary" href="#listings" id="heroGo">دوّر</a>
+          </div>
+        </div>
+
+        <div class="stats" id="heroStats">
+          <div class="stat"><b class="num" data-stat="active_listings">—</b><span>وحدة معروضة</span></div>
+          <div class="stat"><b class="num" data-stat="areas">—</b><span>منطقة مغطاة</span></div>
+          <div class="stat"><b class="num" data-stat="saved_searches">—</b><span>بحث محفوظ</span></div>
+          <div class="stat"><b class="num" data-stat="alerts_sent">—</b><span>تنبيه اتبعت</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="orbit"></div>
+        <div class="orbit orbit-2"></div>
+        <div class="float-chip chip-a"><b class="num" id="chipMedian">—</b><span>سعر المتر في المعادي</span></div>
+        <div class="float-chip chip-b"><b class="num" id="chipAreas">—</b><span>مدرسة ومستشفى حول المناطق</span></div>
+        <div class="feed-card">
+          <header><span class="t">آخر الوحدات اللي نزلت</span><span class="tag">live</span></header>
+          <div class="feed-rows" id="feedRows"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ listings ============================ -->
+  <section id="listings">
+    <div class="toolbar-wrap">
+      <div class="container toolbar">
+        <div class="search-row">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="دوّر باسم المنطقة أو وصف الوحدة…" autocomplete="off">
+            <span class="kbd">/</span>
+          </div>
+          <button class="btn btn-ghost" id="saveSearchBtn">احفظ البحث</button>
+          <button class="btn btn-ghost" id="resetBtn">إلغاء الفلاتر</button>
+        </div>
+
+        <div class="selects">
+          <div class="segmented" id="purposeSeg">
+            <button data-purpose="" class="active">الكل</button>
+            <button data-purpose="sale">بيع</button>
+            <button data-purpose="rent">إيجار</button>
+          </div>
+          <select class="select" id="areaSel"><option value="">كل المناطق</option></select>
+          <select class="select" id="priceSel">
+            <option value="">أي سعر</option>
+          </select>
+          <select class="select" id="sizeSel">
+            <option value="">أي مساحة</option>
+            <option value="80">٨٠ م² أو أكثر</option>
+            <option value="100">١٠٠ م² أو أكثر</option>
+            <option value="125">١٢٥ م² أو أكثر</option>
+            <option value="150">١٥٠ م² أو أكثر</option>
+            <option value="180">١٨٠ م² أو أكثر</option>
+          </select>
+          <select class="select" id="sortSel">
+            <option value="newest">الأحدث</option>
+            <option value="price_asc">الأرخص</option>
+            <option value="price_desc">الأغلى</option>
+            <option value="sqm_asc">أرخص متر</option>
+          </select>
+        </div>
+
+        <div class="chips" id="roomChips">
+          <button class="chip active" data-rooms="">كل الغرف</button>
+          <button class="chip" data-rooms="1">غرفة</button>
+          <button class="chip" data-rooms="2">غرفتين</button>
+          <button class="chip" data-rooms="3">3 غرف</button>
+          <button class="chip" data-rooms="4">4 غرف</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="banner-demo" style="margin-top:22px">
+        <span>⚠️</span>
+        <div><b>الوحدات دي بيانات تجريبية (demo).</b> مفيش مصدر مصري للعقارات بيسمح بالسحب الآلي، فمفتاح بيعرض مجموعة مولّدة وواضح عليها إنها تجريبية،
+          بدل ما يدّعي إنها إعلانات حقيقية. <a href="data.html" style="color:#ffc4ad;text-decoration:underline">اعرف إيه الحقيقي وإيه التجريبي</a>.</div>
+      </div>
+
+      <div class="results-head">
+        <div class="results-count"><b id="resultCount">…</b> وحدة مطابقة</div>
+        <div class="tiny muted" id="lastRefresh">—</div>
+      </div>
+
+      <div class="listing-grid" id="grid">
+        <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+        <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+      </div>
+      <div class="load-more"><button class="btn btn-ghost" id="moreBtn" hidden>شوف وحدات أكتر</button></div>
+    </div>
+  </section>
+
+  <!-- ============================= compare ============================= -->
+  <section class="section" id="compare">
+    <div class="container">
+      <div class="section-head">
+        <h2>سعر المتر في كل منطقة</h2>
+        <p>الوسيط الحقيقي من الوحدات المعروضة في قاعدة البيانات (مش متوسط مضلّل). اضغط على أي منطقة تشوف وحداتها.</p>
+      </div>
+      <div class="chart" id="chart"></div>
+    </div>
+  </section>
+
+  <!-- ============================== areas ============================== -->
+  <section class="section" id="areas" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <h2>المناطق — بأرقام حقيقية</h2>
+        <p>عدد المدارس والمستشفيات والصيدليات والمحطات حول كل منطقة، محسوب مباشرة من خرائط OpenStreetMap
+          في آخر تشغيل للمُجمِّع. دي بيانات حقيقية مش مولّدة.</p>
+      </div>
+      <div class="area-grid" id="areaGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============================== how ============================== -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="feature-grid">
+        <div class="feature">
+          <div class="ico">🔍</div>
+          <h3>فلترة بتحس إنها سريعة</h3>
+          <p>فلتر بالمنطقة والسعر والمساحة وعدد الغرف، والنتيجة بتتحدّث من قاعدة البيانات على طول.</p>
+        </div>
+        <div class="feature">
+          <div class="ico">💾</div>
+          <h3>بحث محفوظ في حسابك</h3>
+          <p>سجّل دخول برابط سريع، واحفظ الفلتر باسم. البحث بيتخزن في قاعدة البيانات ويرجع معاك من أي جهاز.</p>
+        </div>
+        <div class="feature">
+          <div class="ico">🔔</div>
+          <h3>تنبيه أول ما تنزل وحدة</h3>
+          <p>المُجمِّع بيشتغل كل ٦ ساعات، وبيقارن أي وحدة جديدة ببحوثك المحفوظة، ويسجّل تنبيه في لوحتك.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="index.html"><span class="brand-mark"><span>م</span></span><span>مفتاح</span></a>
+      <p class="footer-note">منصة عقارات عربية، مبنية على Supabase وGitHub Actions. الوحدات المعروضة بيانات تجريبية معلَّمة،
+        وبيانات المناطق ومؤشرات السوق حقيقية من OpenStreetMap والبنك الدولي.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h4>المنصة</h4>
+        <a href="index.html#listings">الوحدات</a>
+        <a href="index.html#areas">المناطق</a>
+        <a href="plans.html">الخطط والأسعار</a>
+      </div>
+      <div>
+        <h4>الحساب</h4>
+        <a href="dashboard.html">لوحة التحكم</a>
+        <a href="data.html">شفافية البيانات</a>
+        <a href="https://github.com/22joeuni/miftah-listings" target="_blank" rel="noopener">الكود على GitHub</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الخطط والأسعار — مفتاح</title>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5c451'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%231b1204'%3E%D9%85%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+</head>
+<body>
+<div data-header></div>
+
+<main class="container">
+  <section class="hero" style="padding-bottom:0">
+    <div style="max-width:680px">
+      <span class="eyebrow"><span class="live-dot"></span> أسعار بالجنيه المصري · إلغاء في أي وقت</span>
+      <h1 style="margin-top:18px">خطط مفتاح</h1>
+      <p class="lede">ابدأ مجانًا. لما تحتاج تنبيهات أسرع، بحوث أكتر، ومقارنة أعمق للمناطق، اطلع لخطة مدفوعة.</p>
+      <div class="plan-toggle" id="billingToggle" style="margin-top:18px">
+        <button data-billing="monthly" class="active">شهري</button>
+        <button data-billing="yearly">سنوي — شهرين مجانًا</button>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:26px 0 10px">
+    <div class="plans" id="plans"></div>
+    <div class="note" style="margin-top:16px">
+      ⚠️ الدفع مش مفعّل في النسخة دي: الاشتراك بيتسجل في جدول <code>subscribers</code> بحالة <code>demo</code> من غير أي عملية دفع.
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="padding:0">
+      <div class="section-head"><h2>مقارنة سريعة</h2></div>
+      <table class="compare">
+        <thead><tr><th>الميزة</th><th>مجاني</th><th>احترافي</th><th>أعمال</th></tr></thead>
+        <tbody>
+          <tr><td>تصفح كل الوحدات</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>مقارنة سعر المتر لكل منطقة</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>بحوث محفوظة</td><td>٢</td><td>١٥</td><td>غير محدود</td></tr>
+          <tr><td>تنبيهات مطابقة</td><td>أسبوعي</td><td>كل ٦ ساعات</td><td>كل ٦ ساعات + تصدير</td></tr>
+          <tr><td>بيانات المناطق (OpenStreetMap)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>تصدير CSV</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>حسابات فريق</td><td class="no">—</td><td class="no">—</td><td>٥</td></tr>
+          <tr><td>دعم أولوية</td><td class="no">—</td><td>بريد</td><td>واتساب</td></tr>
+        </tbody>
+      </table>
+
+      <div class="faq">
+        <details><summary>إيه اللي حقيقي في المنصة؟</summary><p>الفلترة والبحث المحفوظ والتنبيهات كلها شغالة على قاعدة بيانات حقيقية (Supabase). بيانات المناطق ومؤشرات السوق حقيقية من OpenStreetMap والبنك الدولي. الوحدات نفسها بيانات تجريبية معلَّمة، لأن مفيش مصدر عقاري مصري بيسمح بالسحب الآلي.</p></details>
+        <details><summary>إزاي التنبيه بيوصل؟</summary><p>المُجمِّع بيشتغل كل ٦ ساعات على GitHub Actions، بيقرأ بحوثك المحفوظة، وبيحوّل أي وحدة جديدة مطابقة لتنبيه في جدول <code>alerts</code>، وبيظهر في لوحة التحكم.</p></details>
+        <details><summary>هل الدفع شغال؟</summary><p>لأ. أي اشتراك هنا بيتسجل كـ demo في قاعدة البيانات من غير أي خصم. دي نسخة عرض في بورتفوليو.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="index.html"><span class="brand-mark"><span>م</span></span><span>مفتاح</span></a>
+      <p class="footer-note">الاشتراكات في النسخة دي تجريبية، والدفع غير مفعّل.</p>
+    </div>
+    <div class="footer-links">
+      <div><h4>المنصة</h4><a href="index.html#listings">الوحدات</a><a href="index.html#areas">المناطق</a></div>
+      <div><h4>الحساب</h4><a href="dashboard.html">لوحة التحكم</a><a href="data.html">شفافية البيانات</a></div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/plans.js"></script>
+</body>
+</html>
