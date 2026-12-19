@@ -184,7 +184,12 @@
   }
 
   async function currentSession() {
-    const { data } = await client.auth.getSession();
+    let { data } = await client.auth.getSession();
+    if (!data.session) {
+      // supabase-js can still be reading the stored session on a fresh load
+      await new Promise((r) => setTimeout(r, 450));
+      ({ data } = await client.auth.getSession());
+    }
     return data.session || null;
   }
 
