@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="صورة افتراضية">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e9e4d8"/>
+      <stop offset="100%" stop-color="#d8d2c3"/>
+    </linearGradient>
+    <linearGradient id="bld" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f5c4a"/>
+      <stop offset="100%" stop-color="#12805f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <g opacity=".35" fill="#c8c1b0">
+    <rect x="40" y="250" width="120" height="250"/>
+    <rect x="180" y="300" width="90" height="200"/>
+    <rect x="620" y="230" width="140" height="270"/>
+  </g>
+  <g>
+    <rect x="300" y="150" width="200" height="350" rx="6" fill="url(#bld)"/>
+    <g fill="#f6f4ef" opacity=".85">
+      <rect x="322" y="180" width="34" height="26" rx="3"/>
+      <rect x="372" y="180" width="34" height="26" rx="3"/>
+      <rect x="422" y="180" width="34" height="26" rx="3"/>
+      <rect x="322" y="230" width="34" height="26" rx="3"/>
+      <rect x="372" y="230" width="34" height="26" rx="3"/>
+      <rect x="422" y="230" width="34" height="26" rx="3"/>
+      <rect x="322" y="280" width="34" height="26" rx="3"/>
+      <rect x="372" y="280" width="34" height="26" rx="3"/>
+      <rect x="422" y="280" width="34" height="26" rx="3"/>
+      <rect x="322" y="330" width="34" height="26" rx="3"/>
+      <rect x="422" y="330" width="34" height="26" rx="3"/>
+      <rect x="372" y="400" width="56" height="100" rx="4" opacity=".55"/>
+    </g>
+  </g>
+  <g stroke="#b98b2f" stroke-width="3" fill="none" opacity=".9">
+    <circle cx="560" cy="130" r="26"/>
+    <path d="M578 148l52 52M612 182l16-16M630 200l14-14"/>
+  </g>
+  <text x="400" y="478" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="17" fill="#6d6a60">صورة افتراضية — مفيش صورة مرفوعة للوحدة دي</text>
+</svg>
