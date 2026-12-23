@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إضافة وحدة — مفتاح</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/miftah.css">
+<style>
+  .admin{max-width:880px;margin:0 auto;padding:34px 0 80px}
+  .admin h1{font-size:28px;margin-bottom:8px}
+  .admin .lede{margin-top:8px;font-size:15px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-top:18px}
+  .panel h2{font-size:17px;margin-bottom:6px}
+  .panel p.hint{font-size:13.5px;color:var(--ink-2);margin:0 0 14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row.three{grid-template-columns:1fr 1fr 1fr}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin:12px 0 6px}
+  input,select,textarea{width:100%;font:inherit;font-size:14.5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fbfaf7;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,92,74,.12);background:#fff}
+  textarea{min-height:74px;resize:vertical}
+  .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .status{margin-top:14px;font-size:14px;padding:11px 14px;border-radius:10px;display:none}
+  .status.ok{display:block;background:rgba(15,92,74,.09);color:var(--accent)}
+  .status.err{display:block;background:rgba(178,59,46,.09);color:var(--danger)}
+  .status.info{display:block;background:#f2efe7;color:var(--ink-2)}
+  .rows{margin-top:8px}
+  .rowitem{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0ece3;font-size:14px}
+  .rowitem:last-child{border-bottom:0}
+  .rowitem .t{flex:1;font-weight:600}
+  .rowitem .m{color:var(--ink-3);font-size:12.5px}
+  .rowitem button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+  .rowitem button:hover{border-color:var(--danger);color:var(--danger)}
+  .warn{background:rgba(185,139,47,.1);border:1px solid rgba(185,139,47,.3);border-radius:12px;padding:12px 14px;font-size:13.5px;color:#6b5320;margin-top:14px}
+  code{background:#f2efe7;padding:1px 6px;border-radius:6px;font-size:12.5px;direction:ltr;display:inline-block}
+  .back{font-size:14px;color:var(--accent);font-weight:600}
+  @media(max-width:700px){.row,.row.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="4.2"></circle><path d="M11 11l8 8M16.5 16.5l2-2M19 19l1.6-1.6"></path></svg>
+      </span>
+      <span class="brand-txt">مفتاح<small>إضافة وحدة</small></span>
+    </a>
+    <nav class="nav"><a href="./">← رجوع للموقع</a></nav>
+  </div>
+</header>
+
+<main class="wrap admin">
+  <h1>إضافة وحدة</h1>
+  <p class="lede">الصفحة دي بتكتب على ملف البيانات <code>data/listings.json</code> في الريبو على GitHub مباشرة. مفيش سيرفر ومفيش قاعدة بيانات تانية — الملف هو قاعدة البيانات، وكل تعديل بيبقى محفوظ في تاريخ الريبو.</p>
+
+  <div class="warn">
+    <b>مهم:</b> محتاج توكن GitHub مرة واحدة على الجهاز ده (Fine-grained token بصلاحية <code>Contents: Read and write</code> على ريبو <code>miftah-listings</code> بس). التوكن بيتخزن في المتصفح ده بس ومش بيتبعت لأي حتة غير GitHub.
+  </div>
+
+  <section class="panel">
+    <h2>١. الربط بـ GitHub</h2>
+    <p class="hint">لو التوكن متسجل قبل كده هتلاقيه محفوظ. تقدر تغيّره في أي وقت.</p>
+    <label for="token">GitHub token</label>
+    <input id="token" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left">
+    <div class="actions">
+      <button class="btn btn-primary" id="connect">اتصل وحمّل البيانات</button>
+      <button class="btn btn-ghost" id="forget">امسح التوكن من المتصفح</button>
+    </div>
+    <div class="status" id="connStatus"></div>
+  </section>
+
+  <section class="panel">
+    <h2>٢. بيانات الوحدة</h2>
+    <p class="hint">اكتب الحقائق زي ما هي. سيب أي حاجة مش متأكد منها فاضية بدل ما تخمّنها.</p>
+    <form id="listingForm" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="purpose">الغرض</label>
+          <select id="purpose" required><option value="sale">بيع</option><option value="rent">إيجار</option></select>
+        </div>
+        <div>
+          <label for="property_type">النوع</label>
+          <select id="property_type">
+            <option>شقة</option><option>دوبلكس</option><option>روف</option><option>استوديو</option><option>فيلا</option><option>مكتب</option><option>محل</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="title">عنوان الوحدة</label>
+      <input id="title" placeholder="شقة 145م² في الزمالك، شارع هادي" required>
+
+      <div class="row">
+        <div><label for="area">المنطقة</label><input id="area" placeholder="الزمالك" required></div>
+        <div><label for="city">المحافظة / المدينة</label><input id="city" placeholder="القاهرة"></div>
+      </div>
+
+      <div class="row three">
+        <div><label for="price">السعر (جنيه)</label><input id="price" type="number" min="0" step="1000" placeholder="9750000" required></div>
+        <div><label for="size">المساحة (م²)</label><input id="size" type="number" min="1" step="1" placeholder="145" required></div>
+        <div><label for="rooms">الغرف</label><input id="rooms" type="number" min="0" step="1" placeholder="2"></div>
+      </div>
+
+      <div class="row three">
+        <div><label for="baths">الحمامات</label><input id="baths" type="number" min="0" step="1" placeholder="2"></div>
+        <div><label for="floor">الدور</label><input id="floor" placeholder="4"></div>
+        <div>
+          <label for="finishing">التشطيب</label>
+          <select id="finishing">
+            <option value="">مش محدد</option>
+            <option>سوبر لوكس</option><option>لوكس</option><option>نص تشطيب</option><option>بدون تشطيب</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label for="source_name">اسم المصدر (لو الإعلان من موقع تاني)</label><input id="source_name" placeholder="مثال: إعلان على دوبيزل"></div>
+        <div><label for="source_url">لينك الإعلان الأصلي</label><input id="source_url" type="url" placeholder="https://..." style="direction:ltr;text-align:left"></div>
+      </div>
+
+      <label for="notes">ملاحظات (اختياري)</label>
+      <textarea id="notes" placeholder="أي تفاصيل تانية: فيو، تشطيب المطبخ، جاهزة على السكن..."></textarea>
+
+      <label for="photo">صورة الوحدة (اختياري — صورك انت، مش صور منقولة من بوابة)</label>
+      <input id="photo" type="file" accept="image/*">
+      <p class="hint" id="photoHint" style="margin-top:6px">الصورة بتترفع على <code>images/</code> في الريبو. سيبها فاضية وهتظهر الصورة الافتراضية.</p>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" id="saveBtn">احفظ الوحدة</button>
+        <button class="btn btn-ghost" type="reset">امسح الفورم</button>
+      </div>
+      <div class="status" id="saveStatus"></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>٣. الوحدات الموجودة</h2>
+    <p class="hint">العدد: <b id="count">—</b> · آخر تحديث للملف: <b id="updated">—</b></p>
+    <div class="rows" id="rows"></div>
+  </section>
+
+  <p class="back"><a href="./">← رجوع للموقع</a></p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var OWNER = "22joeuni", REPO = "miftah-listings", BRANCH = "main", PATH = "data/listings.json";
+  var API = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/";
+  var LS_TOKEN = "miftah.gh.token";
+  var $ = function (s) { return document.querySelector(s); };
+  var sha = null, data = null;
+
+  function status(el, kind, msg) { el.className = "status " + kind; el.textContent = msg; }
+
+  function b64encodeUtf8(str) {
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64decodeUtf8(b64) {
+    var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function token() { return ($("#token").value || localStorage.getItem(LS_TOKEN) || "").trim(); }
+  function headers() {
+    return { "Authorization": "Bearer " + token(), "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+  }
+
+  async function load() {
+    var t = token();
+    if (!t) { status($("#connStatus"), "err", "محتاج التوكن الأول."); return false; }
+    status($("#connStatus"), "info", "بيحمّل البيانات...");
+    try {
+      var r = await fetch(API + PATH + "?ref=" + BRANCH + "&t=" + Date.now(), { headers: headers() });
+      if (r.status === 401) throw new Error("التوكن مرفوض (401). اتأكد إنه صح وإنه لسه مش منتهي.");
+      if (r.status === 404) throw new Error("الملف أو الريبو مش موجود (404). اتأكد إن التوكن عنده صلاحية Contents على الريبو.");
+      if (!r.ok) throw new Error("GitHub رجّع " + r.status);
+      var j = await r.json();
+      sha = j.sha;
+      data = JSON.parse(b64decodeUtf8(j.content));
+      data.listings = data.listings || [];
+      localStorage.setItem(LS_TOKEN, t);
+      status($("#connStatus"), "ok", "اتصل تمام. الملف متحمّل (" + data.listings.length + " وحدة).");
+      render();
+      return true;
+    } catch (e) {
+      status($("#connStatus"), "err", "مشكلة: " + e.message);
+      return false;
+    }
+  }
+
+  async function putFile(path, contentB64, message, existingSha) {
+    var body = { message: message, content: contentB64, branch: BRANCH };
+    if (existingSha) body.sha = existingSha;
+    var r = await fetch(API + path, { method: "PUT", headers: headers(), body: JSON.stringify(body) });
+    if (!r.ok) {
+      var msg = "GitHub رجّع " + r.status;
+      try { var e = await r.json(); if (e.message) msg += ": " + e.message; } catch (x) {}
+      throw new Error(msg);
+    }
+    return r.json();
+  }
+
+  function slug(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "unit";
+  }
+
+  async function readPhoto() {
+    var f = $("#photo").files && $("#photo").files[0];
+    if (!f) return null;
+    if (f.size > 3 * 1024 * 1024) throw new Error("الصورة أكبر من 3 ميجا. صغّرها الأول.");
+    var buf = await f.arrayBuffer();
+    var bytes = new Uint8Array(buf), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    var ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+    return { b64: btoa(bin), ext: ext };
+  }
+
+  async function save(e) {
+    e.preventDefault();
+    var st = $("#saveStatus");
+    if (!data) { var ok = await load(); if (!ok) return; }
+    var btn = $("#saveBtn"); btn.disabled = true;
+    status(st, "info", "بيحفظ...");
+    try {
+      var id = slug($("#area").value) + "-" + Date.now().toString(36);
+      var photoPath = "";
+      var ph = await readPhoto();
+      if (ph) {
+        photoPath = "images/" + id + "." + ph.ext;
+        await putFile(photoPath, ph.b64, "صورة وحدة " + id, null);
+      }
+      var item = {
+        id: id,
+        purpose: $("#purpose").value,
+        title: $("#title").value.trim(),
+        area: $("#area").value.trim(),
+        city: $("#city").value.trim(),
+        price: Number($("#price").value),
+        size: Number($("#size").value),
+        rooms: $("#rooms").value ? Number($("#rooms").value) : null,
+        baths: $("#baths").value ? Number($("#baths").value) : null,
+        floor: $("#floor").value.trim(),
+        finishing: $("#finishing").value,
+        property_type: $("#property_type").value,
+        source_name: $("#source_name").value.trim(),
+        source_url: $("#source_url").value.trim(),
+        photo: photoPath,
+        notes: $("#notes").value.trim(),
+        example: false,
+        added_by: "admin",
+        added_at: new Date().toISOString().slice(0, 10)
+      };
+      data.listings.unshift(item);
+      data.updated_at = new Date().toISOString().slice(0, 10);
+      await putFile(PATH, b64encodeUtf8(JSON.stringify(data, null, 2)), "إضافة وحدة: " + item.title, sha);
+      $("#listingForm").reset();
+      await load();
+      status(st, "ok", "اتحفظت. GitHub Pages بياخد دقيقة تقريبًا عشان الموقع يتحدّث.");
+    } catch (err) {
+      status(st, "err", "مشكلة: " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function remove(id) {
+    if (!data) return;
+    if (!confirm("تحذف الوحدة دي من الموقع؟")) return;
+    var st = $("#saveStatus");
+    status(st, "info", "بيحذف...");
+    try {
+      data.listings = data.listings.filter(function (l) { return l.id !== id; });
+      data.updated_at = new Date().toISOString().slice(0, 10);
+      await putFile(PATH, b64encodeUtf8(JSON.stringify(data, null, 2)), "حذف وحدة: " + id, sha);
+      await load();
+      status(st, "ok", "اتحذفت.");
+    } catch (err) {
+      status(st, "err", "مشكلة: " + err.message);
+    }
+  }
+
+  function render() {
+    $("#count").textContent = data.listings.length;
+    $("#updated").textContent = data.updated_at || "—";
+    $("#rows").innerHTML = data.listings.map(function (l) {
+      return '<div class="rowitem"><span class="t">' + esc(l.title || l.id) + "</span>" +
+        '<span class="m">' + esc(l.area || "") + " · " + Number(l.price || 0).toLocaleString("en-US") + " ج.م · " + (l.purpose === "rent" ? "إيجار" : "بيع") + "</span>" +
+        '<button data-del="' + esc(l.id) + '">حذف</button></div>';
+    }).join("") || '<p class="hint">مفيش وحدات لسه.</p>';
+  }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  $("#token").value = localStorage.getItem(LS_TOKEN) || "";
+  $("#connect").addEventListener("click", load);
+  $("#forget").addEventListener("click", function () {
+    localStorage.removeItem(LS_TOKEN);
+    $("#token").value = "";
+    status($("#connStatus"), "info", "التوكن اتمسح من المتصفح.");
+  });
+  $("#listingForm").addEventListener("submit", save);
+  $("#rows").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-del]");
+    if (b) remove(b.getAttribute("data-del"));
+  });
+  if (localStorage.getItem(LS_TOKEN)) load();
+})();
+</script>
+</body>
+</html>
